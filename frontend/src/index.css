@@ -1,0 +1,430 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+}
+
+.island-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12px;
+  background: transparent;
+}
+
+/* Real neon spheres behind the frosted card (for authentic backdrop-filter bleed) */
+.backdrop-spheres {
+  position: absolute;
+  top: 12px;
+  width: 436px;
+  height: 214px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sphere-pink-bl {
+  position: absolute;
+  left: -18px;
+  bottom: -18px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #bae6fd 0%, #38bdf8 60%, #1d4ed8 100%);
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.50);
+}
+
+.sphere-coral-tc {
+  position: absolute;
+  left: 34%;
+  top: -10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #e0e7ff 0%, #818cf8 100%);
+}
+
+.sphere-violet-tr {
+  position: absolute;
+  right: -22px;
+  top: -20px;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 55%, #1e40af 100%);
+  box-shadow: 0 0 38px rgba(59, 130, 246, 0.48);
+}
+
+/* 3D Liquid Glass Shell matching Apple Liquid Glass reference */
+.glass-pill {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backdrop-filter: blur(42px) saturate(190%) brightness(1.05);
+  -webkit-backdrop-filter: blur(42px) saturate(190%) brightness(1.05);
+  box-shadow:
+    0 20px 44px -10px rgba(10, 20, 48, 0.65),
+    0 4px 16px rgba(15, 30, 70, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.32),
+    inset 2px 0 8px rgba(186, 230, 253, 0.32),
+    inset -2px 0 8px rgba(196, 181, 253, 0.28);
+  text-shadow: 0 1px 4px rgba(8, 16, 36, 0.55);
+  transition:
+    width 0.36s cubic-bezier(0.34, 1.45, 0.64, 1),
+    height 0.36s cubic-bezier(0.34, 1.45, 0.64, 1),
+    border-radius 0.34s cubic-bezier(0.34, 1.45, 0.64, 1),
+    box-shadow 0.3s ease;
+}
+
+.glass-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Crisp 1.2px specular glass border */
+.glass-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(224, 242, 254, 0.32) 48%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Themes */
+.theme-liquid_glass {
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(130, 170, 235, 0.26) 48%,
+    rgba(28, 48, 96, 0.42) 100%
+  );
+}
+.theme-cyber_obsidian {
+  background: linear-gradient(145deg, rgba(16, 22, 36, 0.90), rgba(8, 10, 18, 0.95));
+}
+.theme-cosmic_aurora {
+  background: linear-gradient(145deg, rgba(30, 14, 46, 0.90), rgba(12, 6, 22, 0.95));
+}
+.theme-emerald_matrix {
+  background: linear-gradient(145deg, rgba(10, 30, 24, 0.90), rgba(5, 14, 11, 0.95));
+}
+.theme-sunset_horizon {
+  background: linear-gradient(145deg, rgba(38, 18, 14, 0.90), rgba(16, 7, 6, 0.95));
+}
+
+/* Internal diffused neon orbs (reference card aesthetic) */
+.orb-glow-bl {
+  position: absolute;
+  left: -18%;
+  bottom: -35%;
+  width: 64%;
+  height: 95%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(186, 230, 253, 0.45) 0%, rgba(56, 189, 248, 0) 70%);
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+  animation: floatSlow 7s ease-in-out infinite alternate;
+}
+
+.orb-glow-tr {
+  position: absolute;
+  right: -14%;
+  top: -32%;
+  width: 62%;
+  height: 95%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.48) 0%, rgba(59, 130, 246, 0) 70%);
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+  animation: floatSlow 8s ease-in-out infinite alternate-reverse;
+}
+
+.orb-glow-tc {
+  position: absolute;
+  left: 30%;
+  top: -45%;
+  width: 34%;
+  height: 60%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(16px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes floatSlow {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(6px, -4px) scale(1.06); }
+}
+
+.pill-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flowing 3D Liquid Caustics & Gooey Blobs */
+.liquid-layer {
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  z-index: 1;
+  filter: url(#liquid-goo);
+  opacity: 0.72;
+}
+
+.liquid-blob {
+  position: absolute;
+  border-radius: 42% 58% 64% 36% / 48% 38% 62% 52%;
+  will-change: transform, border-radius;
+}
+
+.liquid-blob-1 {
+  width: 58%;
+  height: 78%;
+  left: -10%;
+  bottom: -22%;
+  background: radial-gradient(circle at 35% 35%, rgba(186, 230, 253, 0.75), rgba(56, 189, 248, 0.45));
+  animation: liquidMorph1 7.5s ease-in-out infinite alternate;
+}
+
+.liquid-blob-2 {
+  width: 56%;
+  height: 80%;
+  right: -8%;
+  top: -22%;
+  background: radial-gradient(circle at 60% 40%, rgba(196, 181, 253, 0.72), rgba(59, 130, 246, 0.50));
+  animation: liquidMorph2 9s ease-in-out infinite alternate;
+}
+
+.liquid-blob-3 {
+  width: 36%;
+  height: 55%;
+  left: 32%;
+  top: 20%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.38), rgba(147, 197, 253, 0.18));
+  animation: liquidMorph3 6s ease-in-out infinite alternate;
+}
+
+@keyframes liquidMorph1 {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    border-radius: 42% 58% 64% 36% / 48% 38% 62% 52%;
+  }
+  50% {
+    transform: translate(18px, -10px) scale(1.12) rotate(25deg);
+    border-radius: 58% 42% 46% 54% / 36% 62% 38% 64%;
+  }
+  100% {
+    transform: translate(8px, 6px) scale(0.95) rotate(-15deg);
+    border-radius: 48% 52% 60% 40% / 55% 45% 55% 45%;
+  }
+}
+
+@keyframes liquidMorph2 {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    border-radius: 56% 44% 38% 62% / 52% 60% 40% 48%;
+  }
+  50% {
+    transform: translate(-18px, 12px) scale(1.10) rotate(-28deg);
+    border-radius: 38% 62% 55% 45% / 62% 38% 62% 38%;
+  }
+  100% {
+    transform: translate(-6px, -8px) scale(0.96) rotate(18deg);
+    border-radius: 50% 50% 42% 58% / 44% 56% 44% 56%;
+  }
+}
+
+@keyframes liquidMorph3 {
+  0% { transform: translate(-10px, 4px) scale(0.9); }
+  100% { transform: translate(14px, -6px) scale(1.15); }
+}
+
+/* 3D Specular Sheen Sweep */
+.glass-pill::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(24deg);
+  animation: glassSweep 6.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes glassSweep {
+  0%, 55% { left: -65%; opacity: 0; }
+  70% { opacity: 0.85; }
+  100% { left: 135%; opacity: 0; }
+}
+
+/* Interactive 3D cursor light glare */
+.cursor-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.2s ease;
+}
+
+/* Equalizer / Waveform bars */
+.wave-bars {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 16px;
+}
+
+.wave-bar {
+  width: 2.5px;
+  border-radius: 99px;
+  background: currentColor;
+  animation: waveBounce 0.85s ease-in-out infinite;
+}
+
+.wave-bar:nth-child(2) { animation-delay: 0.15s; }
+.wave-bar:nth-child(3) { animation-delay: 0.30s; }
+.wave-bar:nth-child(4) { animation-delay: 0.45s; }
+
+@keyframes waveBounce {
+  0%, 100% { height: 4px; opacity: 0.6; }
+  50% { height: 15px; opacity: 1; }
+}
+
+/* Glowing LEO Orb */
+.leo-orb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  box-shadow: 0 0 24px rgba(245, 184, 65, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.leo-orb:hover {
+  transform: scale(1.07);
+}
+
+.leo-orb.listening {
+  animation: orbPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.10); }
+}
+
+/* Glass Controls */
+.glass-btn {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f1f5f9;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.glass-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.glass-btn.active {
+  background: rgba(52, 211, 100, 0.22);
+  border-color: rgba(52, 211, 100, 0.62);
+  color: #86efac;
+}
+
+.glass-input {
+  flex: 1;
+  height: 30px;
+  background: rgba(10, 12, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 15px;
+  padding: 0 12px;
+  color: #f8fafc;
+  font-size: 11.5px;
+  outline: none;
+  user-select: text;
+}
+
+.glass-input:focus {
+  border-color: rgba(232, 121, 249, 0.75);
+  background: rgba(14, 16, 28, 0.72);
+}
+
+.glass-input::placeholder {
+  color: rgba(203, 213, 225, 0.55);
+}
+
+.card-box {
+  background: rgba(15, 28, 60, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  border-radius: 14px;
+}
