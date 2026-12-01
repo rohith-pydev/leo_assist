@@ -18,11 +18,22 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private var urlDialogOpen = false
+    private val defaultUrl = "https://info-indicators-shake-cube.trycloudflare.com"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
