@@ -34,14 +34,28 @@ class MainActivity : Activity() {
         setContentView(webView)
 
         val prefs = getSharedPreferences("leo_prefs", Context.MODE_PRIVATE)
-        val serverUrl = prefs.getString("server_url", "http://10.163.230.231:8770") ?: "http://10.163.230.231:8770"
+        val defaultUrl = "https://info-indicators-shake-cube.trycloudflare.com"
+        val serverUrl = prefs.getString("server_url", defaultUrl) ?: defaultUrl
 
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         webView.settings.mediaPlaybackRequiresUserGesture = false
         webView.addJavascriptInterface(LeoAndroidBridge(this), "LeoAndroid")
 
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onReceivedError(
+                view: WebView?,
+                request: android.webkit.WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) {
+                    runOnUiThread {
+                        showServerUrlDialog("Could not connect. Enter your PC's Cloudflare or LAN URL:")
+                    }
+                }
+            }
+        }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 request.grant(request.resources)
@@ -49,6 +63,28 @@ class MainActivity : Activity() {
         }
         webView.loadUrl(serverUrl)
         startWakeServiceIfPermitted()
+    }
+
+    private fun showServerUrlDialog(message: String = "Enter LEO Server URL (Cloudflare or LAN):") {
+        val prefs = getSharedPreferences("leo_prefs", Context.MODE_PRIVATE)
+        val input = android.widget.EditText(this).apply {
+            setText(prefs.getString("server_url", "https://info-indicators-shake-cube.trycloudflare.com"))
+            hint = "https://....trycloudflare.com"
+            setSingleLine(true)
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("LEO Server URL")
+            .setMessage(message)
+            .setView(input)
+            .setPositiveButton("Connect") { _, _ ->
+                val url = input.text.toString().trim()
+                if (url.isNotEmpty()) {
+                    prefs.edit().putString("server_url", url).apply()
+                    webView.loadUrl(url)
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     override fun onNewIntent(intent: Intent?) {

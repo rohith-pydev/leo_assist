@@ -11,3 +11,4 @@ scratch_*.png
 android_leo_app/.gradle/
 android_leo_app/app/build/
 android_leo_app/local.properties
+apk_output/
